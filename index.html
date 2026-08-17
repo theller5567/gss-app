@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>GSS Agent Launch Intake</title>
+    <meta
+      name="description"
+      content="Guided Senior Solutions intake app for new agent websites and A2P compliance preparation."
+    >
+    <link rel="stylesheet" href="styles.css">
+  </head>
+  <body>
+    <header class="topbar" aria-label="Guided Senior Solutions intake header">
+      <a class="brand" href="#top" aria-label="Guided Senior Solutions intake home">
+        <span class="brand-mark" aria-hidden="true">GSS</span>
+        <span>
+          <strong>Guided Senior Solutions</strong>
+          <small>Agent Launch Intake</small>
+        </span>
+      </a>
+      <nav class="topnav" aria-label="Page sections">
+        <a href="#launch-record">Agent Record</a>
+        <a href="#website-intake">Website</a>
+        <a href="#a2p-intake">A2P</a>
+        <a href="#review">Review</a>
+      </nav>
+    </header>
+
+    <main id="top">
+      <section class="hero">
+        <div class="hero-copy">
+          <p class="eyebrow">Two-form onboarding</p>
+          <h1>Start the agent website and A2P packet.</h1>
+          <p>
+            Use the shared agent record to identify the agent, then complete the Website Intake
+            and A2P Compliance Intake separately. The review panel combines both into one launch packet.
+          </p>
+          <div class="hero-actions">
+            <a class="button primary" href="#launch-record">Start Agent Record</a>
+            <a class="button" href="#website-intake">Website Form</a>
+            <a class="button" href="#a2p-intake">A2P Form</a>
+          </div>
+        </div>
+        <aside class="status-panel" aria-label="Intake status">
+          <div class="status-ring" id="statusRing" style="--progress: 0%">
+            <span id="completionPercent">0%</span>
+          </div>
+          <div>
+            <h2>Launch Readiness</h2>
+            <p id="completionText">Complete the required fields to generate a launch packet.</p>
+            <div class="status-grid">
+              <span><strong id="completedRequired">0</strong> complete</span>
+              <span><strong id="totalRequired">0</strong> required</span>
+            </div>
+          </div>
+        </aside>
+      </section>
+
+      <section class="notice">
+        <strong>Compliance note:</strong>
+        This app prepares operational information. Final legal language, Medicare disclaimers,
+        SMS terms, and A2P campaign details should be reviewed by the business owner,
+        compliance lead, or legal counsel before submission. Fields marked with
+        <span class="required-marker" aria-label="required">*</span> are required.
+      </section>
+
+      <section class="section section-record" id="launch-record">
+        <div class="section-heading">
+          <span class="step-circle">1</span>
+          <div>
+            <p class="eyebrow">Shared agent record</p>
+            <h2>Identify the agent and choose the branding model.</h2>
+            <p>This connects the Website Intake and A2P Compliance Intake without forcing them into one long form.</p>
+          </div>
+        </div>
+
+        <form id="launchRecordForm" data-intake-form>
+          <div class="panel-grid">
+            <fieldset class="panel">
+              <legend>Branding model</legend>
+              <div class="radio-grid">
+                <label class="choice">
+                  <input type="radio" name="brandingModel" value="GSS-branded agent presence" required>
+                  <span>
+                    <strong>GSS-branded</strong>
+                    Agent presents as part of Guided Senior Solutions.
+                  </span>
+                </label>
+                <label class="choice">
+                  <input type="radio" name="brandingModel" value="Agent-owned business brand">
+                  <span>
+                    <strong>Agent-owned brand</strong>
+                    Agent uses their own legal or agency identity.
+                  </span>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>Launch tracking</legend>
+              <div class="form-grid">
+                <label>
+                  Agent record ID
+                  <input name="launchRecordId" placeholder="GSS-AGENT-001" required>
+                </label>
+                <label>
+                  Target launch date
+                  <input name="targetLaunchDate" type="date" required>
+                </label>
+                <label>
+                  Internal owner
+                  <input name="internalOwner" placeholder="Who will build or submit?" required>
+                </label>
+                <label>
+                  Priority
+                  <select name="priority" required>
+                    <option>Normal</option>
+                    <option>Rush</option>
+                    <option>Waiting on agent</option>
+                    <option>Waiting on compliance</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Agent contact</legend>
+              <div class="form-grid thirds">
+                <label>
+                  First name
+                  <input name="firstName" autocomplete="given-name" required>
+                </label>
+                <label>
+                  Last name
+                  <input name="lastName" autocomplete="family-name" required>
+                </label>
+                <label>
+                  Agent email
+                  <input name="agentEmail" type="email" autocomplete="email" required>
+                </label>
+                <label>
+                  Agent mobile phone
+                  <input name="agentPhone" type="tel" autocomplete="tel" required>
+                </label>
+                <label>
+                  Agent license number
+                  <input name="licenseNumber">
+                </label>
+                <label>
+                  NPN, if applicable
+                  <input name="npn">
+                </label>
+              </div>
+            </fieldset>
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="button primary" type="button" data-review-button>Review Agent Record</button>
+        </div>
+      </section>
+
+      <section class="section section-website" id="website-intake">
+        <div class="section-heading">
+          <span class="step-circle">2</span>
+          <div>
+            <p class="eyebrow">Form 1</p>
+            <h2>New Agent Website Intake</h2>
+            <p>Agent-facing content, domain, page, calendar, and service details for the GHL website snapshot.</p>
+          </div>
+        </div>
+
+        <form id="websiteIntakeForm" data-intake-form>
+          <div class="panel-grid">
+            <fieldset class="panel">
+              <legend>Domain + GHL setup</legend>
+              <div class="form-grid">
+                <label>
+                  Preferred website URL or subdomain
+                  <input name="preferredDomain" placeholder="agent.guidedseniorsolutions.net" required>
+                </label>
+                <label>
+                  Existing domain login / DNS owner
+                  <input name="dnsOwner" placeholder="Name or registrar" required>
+                </label>
+                <label>
+                  Existing GHL sub-account?
+                  <select name="existingGhl" required>
+                    <option value="">Select</option>
+                    <option>No, create new sub-account</option>
+                    <option>Yes, clone into existing sub-account</option>
+                    <option>Unsure</option>
+                  </select>
+                </label>
+                <label>
+                  GHL location ID, if known
+                  <input name="ghlLocationId">
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>Site pages requested</legend>
+              <div class="check-grid">
+                <label><input type="checkbox" name="pages" value="Home page" checked> Home</label>
+                <label><input type="checkbox" name="pages" value="About page" checked> About</label>
+                <label><input type="checkbox" name="pages" value="Services page" checked> Services</label>
+                <label><input type="checkbox" name="pages" value="Contact page" checked> Contact</label>
+                <label><input type="checkbox" name="pages" value="Booking page" checked> Booking</label>
+                <label><input type="checkbox" name="pages" value="Thank-you page" checked> Thank-you page</label>
+                <label><input type="checkbox" name="pages" value="Webinar registration"> Webinar registration</label>
+                <label><input type="checkbox" name="pages" value="Agent landing page"> Agent landing page</label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Agent website content</legend>
+              <div class="form-grid">
+                <label>
+                  Short bio
+                  <textarea name="agentBio" rows="4" placeholder="Tell prospects who the agent helps, their background, and what makes their guidance useful." required></textarea>
+                </label>
+                <label>
+                  Service areas / licensed states
+                  <textarea name="serviceAreas" rows="4" placeholder="GA, AL, FL..." required></textarea>
+                </label>
+                <label>
+                  Calendar link
+                  <input name="calendarLink" type="url" placeholder="https://..." required>
+                </label>
+                <label>
+                  Headshot or logo link
+                  <input name="headshotLink" type="url" placeholder="Public Drive, Dropbox, or website URL" required>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Services to show</legend>
+              <div class="check-grid service-grid">
+                <label><input type="checkbox" name="services" value="Medicare Education" checked> Medicare Education</label>
+                <label><input type="checkbox" name="services" value="Medicare Advantage"> Medicare Advantage</label>
+                <label><input type="checkbox" name="services" value="Medicare Supplements"> Medicare Supplements</label>
+                <label><input type="checkbox" name="services" value="Prescription Drug Plans"> Prescription Drug Plans</label>
+                <label><input type="checkbox" name="services" value="Life Insurance"> Life Insurance</label>
+                <label><input type="checkbox" name="services" value="Final Expense"> Final Expense</label>
+                <label><input type="checkbox" name="services" value="Dental, Vision, and Hearing"> Dental, Vision, and Hearing</label>
+                <label><input type="checkbox" name="services" value="Annuities"> Annuities</label>
+                <label><input type="checkbox" name="services" value="Hospital Indemnity"> Hospital Indemnity</label>
+                <label><input type="checkbox" name="services" value="Critical Illness"> Critical Illness</label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Website notes</legend>
+              <label>
+                Notes for the website build
+                <textarea name="websiteNotes" rows="4" placeholder="Add content preferences, domain blockers, design requests, or page-specific notes."></textarea>
+              </label>
+            </fieldset>
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="button primary" type="button" data-review-button>Review Website Intake</button>
+        </div>
+      </section>
+
+      <section class="section section-a2p" id="a2p-intake">
+        <div class="section-heading">
+          <span class="step-circle">3</span>
+          <div>
+            <p class="eyebrow">Form 2</p>
+            <h2>A2P Compliance Intake</h2>
+            <p>Compliance-facing legal, opt-in, messaging, and approval details for 10DLC preparation.</p>
+          </div>
+        </div>
+
+        <form id="a2pIntakeForm" data-intake-form>
+          <div class="panel-grid">
+            <fieldset class="panel wide">
+              <legend>Business/legal profile</legend>
+              <div class="form-grid thirds">
+                <label>
+                  Legal business name
+                  <input name="legalBusinessName" required>
+                </label>
+                <label>
+                  DBA / public brand name
+                  <input name="dbaName">
+                </label>
+                <label>
+                  EIN / tax ID
+                  <input name="ein">
+                </label>
+                <label>
+                  Business type
+                  <select name="businessType" required>
+                    <option value="">Select</option>
+                    <option>Guided Senior Solutions agent</option>
+                    <option>Sole proprietor</option>
+                    <option>LLC</option>
+                    <option>Corporation</option>
+                    <option>Partnership</option>
+                    <option>Other</option>
+                  </select>
+                </label>
+                <label>
+                  Business address
+                  <input name="businessAddress" required>
+                </label>
+                <label>
+                  City
+                  <input name="businessCity" required>
+                </label>
+                <label>
+                  State
+                  <input name="businessState" maxlength="2" required>
+                </label>
+                <label>
+                  ZIP
+                  <input name="businessZip" required>
+                </label>
+                <label>
+                  Support email
+                  <input name="supportEmail" type="email" required value="josh@guidedseniorsolutions.net">
+                </label>
+                <label>
+                  Support phone
+                  <input name="supportPhone" type="tel" required value="770.525.6911">
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>Campaign basics</legend>
+              <div class="form-grid">
+                <label>
+                  Campaign use case
+                  <select name="campaignUseCase" required>
+                    <option value="">Select</option>
+                    <option>Customer care</option>
+                    <option>Mixed informational and appointment reminders</option>
+                    <option>Marketing / promotional</option>
+                    <option>Webinar reminders</option>
+                    <option>Appointment reminders</option>
+                  </select>
+                </label>
+                <label>
+                  Sending phone number, if assigned
+                  <input name="sendingNumber" type="tel">
+                </label>
+                <label>
+                  Expected message frequency
+                  <input name="messageFrequency" value="Message frequency varies" required>
+                </label>
+                <label>
+                  A2P status
+                  <select name="a2pStatus">
+                    <option>Not started</option>
+                    <option>Info gathering</option>
+                    <option>Ready for submission</option>
+                    <option>Submitted</option>
+                    <option>Approved</option>
+                    <option>Rejected / needs revision</option>
+                  </select>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel">
+              <legend>Legal URLs</legend>
+              <div class="form-grid">
+                <label>
+                  Privacy Policy URL
+                  <input name="privacyUrl" type="url" placeholder="https://.../privacy-policy" required>
+                </label>
+                <label>
+                  Terms & Conditions URL
+                  <input name="termsUrl" type="url" placeholder="https://.../terms-and-conditions" required>
+                </label>
+                <label>
+                  SMS Terms URL
+                  <input name="smsTermsUrl" type="url" placeholder="https://.../sms-terms">
+                </label>
+                <label>
+                  Public screenshot packet URL
+                  <input name="screenshotPacketUrl" type="url" placeholder="Public Drive/OneDrive folder">
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Opt-in flow</legend>
+              <div class="form-grid">
+                <label>
+                  Public opt-in page URL
+                  <input name="optInPageUrl" type="url" placeholder="https://.../contact" required>
+                </label>
+                <label>
+                  Consent checkbox text
+                  <textarea name="consentText" rows="4" required>I agree to receive text messages from Guided Senior Solutions about Medicare education, appointment reminders, customer care, and related insurance services. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of purchase.</textarea>
+                </label>
+                <label>
+                  Message flow / how the consumer opts in
+                  <textarea name="messageFlow" rows="5" required>Consumers opt in by visiting the agent website and submitting a contact, webinar, or appointment form. The form asks for their mobile phone number and includes an unchecked checkbox where they agree to receive text messages from Guided Senior Solutions about Medicare education, appointment reminders, customer care, and related insurance services. The form links to the Privacy Policy and Terms & Conditions. Consumers may opt out at any time by replying STOP or get help by replying HELP.</textarea>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Required SMS templates</legend>
+              <div class="form-grid">
+                <label>
+                  Opt-in confirmation
+                  <textarea name="optInConfirmation" rows="3" required>Welcome to Guided Senior Solutions. You may receive Medicare education, appointment reminders, and customer care texts. Message frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel.</textarea>
+                </label>
+                <label>
+                  HELP response
+                  <textarea name="helpResponse" rows="3" required>Guided Senior Solutions: For help, call 770.525.6911 or email josh@guidedseniorsolutions.net. Msg & data rates may apply. Message frequency varies. Reply STOP to cancel.</textarea>
+                </label>
+                <label>
+                  STOP response
+                  <textarea name="stopResponse" rows="3" required>Guided Senior Solutions: You are unsubscribed and will no longer receive text messages from us. Reply HELP for help.</textarea>
+                </label>
+                <label>
+                  Sample message 1
+                  <textarea name="sampleMessage1" rows="3" required>Guided Senior Solutions reminder: Hi [First Name], your Medicare education appointment is scheduled for [Date] at [Time]. Reply HELP for help or STOP to cancel texts.</textarea>
+                </label>
+                <label>
+                  Sample message 2
+                  <textarea name="sampleMessage2" rows="3" required>Guided Senior Solutions: Your Medicare webinar starts [Date] at [Time]. Join here: [Link]. Msg & data rates may apply. Reply STOP to opt out.</textarea>
+                </label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Compliance acknowledgements</legend>
+              <div class="check-grid stacked">
+                <label><input type="checkbox" name="acknowledgements" value="No cold texting purchased lists" required> Agent understands they should not cold text purchased lists.</label>
+                <label><input type="checkbox" name="acknowledgements" value="Consent not required for purchase" required> SMS consent will not be bundled as a condition of purchase.</label>
+                <label><input type="checkbox" name="acknowledgements" value="No government affiliation claims" required> Site and messages will not imply government or Medicare endorsement.</label>
+                <label><input type="checkbox" name="acknowledgements" value="Mobile consent data non-sharing" required> Privacy Policy must include mobile/SMS consent non-sharing language.</label>
+              </div>
+            </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>A2P notes</legend>
+              <label>
+                Notes, blockers, or special compliance setup requests
+                <textarea name="a2pNotes" rows="5" placeholder="Add screenshot needs, legal URL issues, campaign concerns, or approval history."></textarea>
+              </label>
+            </fieldset>
+          </div>
+        </form>
+        <div class="section-actions">
+          <button class="button primary" type="button" data-review-button>Review A2P Intake</button>
+        </div>
+      </section>
+
+      <section class="section section-review review-section" id="review">
+        <div class="section-heading">
+          <span class="step-circle">4</span>
+          <div>
+            <p class="eyebrow">Combined output</p>
+            <h2>Review + Export Launch Packet</h2>
+            <p>Combine both forms into one internal packet for the website build, GHL snapshot clone, and A2P submission prep.</p>
+          </div>
+        </div>
+
+        <div class="action-bar">
+          <button class="button primary" type="button" id="generatePacket">Generate Packet</button>
+          <button class="button" type="button" id="copyPacket">Copy Summary</button>
+          <button class="button" type="button" id="downloadJson">Download JSON</button>
+          <button class="button" type="button" id="printTop">Print Packet</button>
+          <button class="button" type="button" id="saveDraft">Save Draft</button>
+          <button class="button danger" type="button" id="clearDraft">Clear Draft</button>
+        </div>
+
+        <div class="packet-layout">
+          <aside class="missing-panel">
+            <h3>Required Field Check</h3>
+            <ul id="missingList"></ul>
+          </aside>
+          <article class="packet" id="packetOutput" aria-live="polite">
+            <h3>Launch packet will appear here.</h3>
+            <p>Complete the forms and select Generate Packet.</p>
+          </article>
+        </div>
+      </section>
+    </main>
+
+    <footer class="footer">
+      <p>
+        Guided Senior Solutions is not connected with or endorsed by the United States
+        government or the federal Medicare program.
+      </p>
+      <p>
+        Built for internal GSS agent onboarding. Main contact: Travis@guidedseniorsolutions.net · 404.406.2811
+      </p>
+    </footer>
+
+    <script src="app.js"></script>
+  </body>
+</html>

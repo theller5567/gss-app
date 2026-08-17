@@ -1,0 +1,202 @@
+{
+  "brandingModel": {
+    "title": "Branding model",
+    "body": "Choose whether the agent will operate under Guided Senior Solutions branding or under their own business name. This affects the website brand, legal pages, A2P business profile, consent language, and who owns the texting campaign."
+  },
+  "launchRecordId": {
+    "title": "Agent record ID",
+    "body": "Use a simple internal tracking ID, such as GSS-AGENT-001. This helps connect the website intake, A2P packet, GHL sub-account, and agent launch notes."
+  },
+  "targetLaunchDate": {
+    "title": "Target launch date",
+    "body": "Enter the desired go-live date. A2P approval can take time, so this should be a target date rather than a guaranteed texting approval date."
+  },
+  "internalOwner": {
+    "title": "Internal owner",
+    "body": "The GSS team member responsible for moving this launch forward, building the site, collecting missing details, or submitting the A2P packet."
+  },
+  "priority": {
+    "title": "Priority",
+    "body": "Use Rush only when there is a real deadline. Waiting statuses make it clear whether the next action belongs to the agent or the compliance/build team."
+  },
+  "firstName": {
+    "title": "First name",
+    "body": "Agent's legal or preferred first name as it should appear in internal agent records."
+  },
+  "lastName": {
+    "title": "Last name",
+    "body": "Agent's legal or preferred last name as it should appear in internal agent records."
+  },
+  "agentEmail": {
+    "title": "Agent email",
+    "body": "Best email for launch questions, site approvals, asset requests, and account setup follow-up."
+  },
+  "agentPhone": {
+    "title": "Agent mobile phone",
+    "body": "Best mobile number for internal onboarding contact. This is not necessarily the public website or SMS sending number."
+  },
+  "licenseNumber": {
+    "title": "Agent license number",
+    "body": "State insurance license number if it should be stored with the agent record or referenced during compliance review."
+  },
+  "npn": {
+    "title": "NPN",
+    "body": "National Producer Number, if available. This can help verify producer identity for insurance-related setup and compliance records."
+  },
+  "preferredDomain": {
+    "title": "Preferred website URL or subdomain",
+    "body": "Enter the desired website address. For GSS-branded agents, a subdomain such as agent.guidedseniorsolutions.net is usually cleaner and easier to manage."
+  },
+  "dnsOwner": {
+    "title": "DNS owner",
+    "body": "Who controls the domain settings? Enter the registrar, vendor, or person with DNS access so the website can be connected when ready."
+  },
+  "existingGhl": {
+    "title": "Existing GHL sub-account",
+    "body": "Choose whether this agent already has a GHL sub-account. If not, the website snapshot may need to be cloned into a new sub-account first."
+  },
+  "ghlLocationId": {
+    "title": "GHL location ID",
+    "body": "Optional technical ID for the agent's HighLevel location. Add this if the sub-account already exists or has already been created."
+  },
+  "pages": {
+    "title": "Site pages requested",
+    "body": "Select the pages needed for this launch. Privacy Policy, Terms, and SMS Terms are handled in the A2P form because those need stricter compliance review."
+  },
+  "agentBio": {
+    "title": "Short bio",
+    "body": "A short public-facing bio for the agent website. Good bios explain who the agent helps, their experience, service area, and why seniors can trust their guidance."
+  },
+  "serviceAreas": {
+    "title": "Service areas / licensed states",
+    "body": "List the states or regions where the agent is licensed or actively serves clients. This helps avoid presenting the agent as available in areas they cannot support."
+  },
+  "calendarLink": {
+    "title": "Calendar link",
+    "body": "Paste the GHL, Calendly, or other booking link that should appear on the site. If no calendar exists yet, leave notes for the build team."
+  },
+  "headshotLink": {
+    "title": "Headshot or logo link",
+    "body": "Provide a public link to the agent headshot or logo. Make sure the link does not require a login and that the image is approved for public use."
+  },
+  "services": {
+    "title": "Services to show",
+    "body": "Select only the products or education areas the agent is approved to discuss publicly. Medicare and insurance claims should stay conservative and compliance-reviewed."
+  },
+  "websiteNotes": {
+    "title": "Website notes",
+    "body": "Use this for design preferences, missing assets, domain blockers, page copy notes, routing needs, or anything the website builder should know."
+  },
+  "legalBusinessName": {
+    "title": "Legal business name",
+    "body": "Use the exact legal name that should match the A2P business profile. If the agent is texting under GSS, this should match the GSS legal business record."
+  },
+  "dbaName": {
+    "title": "DBA / public brand name",
+    "body": "Enter the public-facing brand name if it differs from the legal business name. The website, consent language, and sample texts should be consistent with this brand."
+  },
+  "ein": {
+    "title": "EIN / tax ID",
+    "body": "An EIN is usually required for stronger business verification and is mandatory if the agent/business wants more than one sending number. Sole proprietor setups may be limited."
+  },
+  "businessType": {
+    "title": "Business type",
+    "body": "Select the legal structure for the A2P brand. This should match the tax/business documentation used for registration."
+  },
+  "businessAddress": {
+    "title": "Business address",
+    "body": "Use the address that matches the business registration where possible. Inconsistent address information can slow or weaken A2P review."
+  },
+  "businessCity": {
+    "title": "City",
+    "body": "City for the legal business address used in A2P registration."
+  },
+  "businessState": {
+    "title": "State",
+    "body": "Two-letter state abbreviation for the legal business address, such as GA, FL, or AL."
+  },
+  "businessZip": {
+    "title": "ZIP",
+    "body": "ZIP code for the legal business address used in A2P registration."
+  },
+  "supportEmail": {
+    "title": "Support email",
+    "body": "Public support email for website visitors and SMS HELP responses. This should be monitored by GSS or the responsible agent."
+  },
+  "supportPhone": {
+    "title": "Support phone",
+    "body": "Public support phone number for website visitors and SMS HELP responses. This can differ from the agent's private onboarding phone."
+  },
+  "campaignUseCase": {
+    "title": "Campaign use case",
+    "body": "Choose the best description of why texts will be sent. The sample messages, opt-in flow, and website consent must match this use case."
+  },
+  "sendingNumber": {
+    "title": "Sending phone number",
+    "body": "The SMS-enabled number assigned to this agent or campaign, if known. Leave blank if the number will be assigned after approval."
+  },
+  "messageFrequency": {
+    "title": "Expected message frequency",
+    "body": "A2P reviewers expect frequency disclosure. Message frequency varies is acceptable in many cases when exact frequency depends on appointments, webinar timing, and replies."
+  },
+  "a2pStatus": {
+    "title": "A2P status",
+    "body": "Track where the registration stands: not started, gathering info, ready, submitted, approved, or rejected and needing revision."
+  },
+  "privacyUrl": {
+    "title": "Privacy Policy URL",
+    "body": "Public URL that opens without login. It should include mobile/SMS consent non-sharing language and match the brand used in A2P registration."
+  },
+  "termsUrl": {
+    "title": "Terms & Conditions URL",
+    "body": "Public URL that opens without login. Terms should include or link to SMS terms, HELP/STOP instructions, message frequency, and carrier disclaimer."
+  },
+  "smsTermsUrl": {
+    "title": "SMS Terms URL",
+    "body": "Use this if SMS terms are on a separate page. If SMS terms are included inside the main Terms page, this can be left blank or use the Terms URL."
+  },
+  "screenshotPacketUrl": {
+    "title": "Screenshot packet URL",
+    "body": "Public view-only folder showing the opt-in form, consent checkbox, footer legal links, legal pages, and thank-you page. Useful when reviewers need proof of the opt-in path."
+  },
+  "optInPageUrl": {
+    "title": "Public opt-in page URL",
+    "body": "The exact page where consumers submit their phone number and agree to receive texts. This page should show the unchecked SMS consent checkbox and legal links."
+  },
+  "consentText": {
+    "title": "Consent checkbox text",
+    "body": "This should name the brand, explain message purpose, mention message frequency, message and data rates, STOP, HELP, and say consent is not a condition of purchase."
+  },
+  "messageFlow": {
+    "title": "Message flow",
+    "body": "Explain how a consumer opts in from start to finish. Include the website/form URL, unchecked checkbox, phone number collection, legal links, and STOP/HELP options."
+  },
+  "optInConfirmation": {
+    "title": "Opt-in confirmation",
+    "body": "First text after consent. It should identify Guided Senior Solutions, describe what messages may be sent, include frequency/rates language, and include HELP and STOP."
+  },
+  "helpResponse": {
+    "title": "HELP response",
+    "body": "Automatic response when someone texts HELP. Include the brand, support phone or email, message/rate language, and STOP opt-out instructions."
+  },
+  "stopResponse": {
+    "title": "STOP response",
+    "body": "Automatic confirmation after opt-out. Keep it short and confirm the person is unsubscribed from future texts."
+  },
+  "sampleMessage1": {
+    "title": "Sample message 1",
+    "body": "A realistic message that matches the use case, usually an appointment reminder or customer care follow-up. It should identify the brand."
+  },
+  "sampleMessage2": {
+    "title": "Sample message 2",
+    "body": "A second realistic message that matches the use case. Avoid claims that sound like guaranteed savings, government affiliation, or unsupported insurance promises."
+  },
+  "acknowledgements": {
+    "title": "Compliance acknowledgement",
+    "body": "These are internal guardrails for safer A2P approval and compliant texting. Each required acknowledgement should be reviewed before launch."
+  },
+  "a2pNotes": {
+    "title": "A2P notes",
+    "body": "Use this for compliance concerns, rejection history, screenshot needs, legal page gaps, carrier review questions, or anything the submitter should know."
+  }
+}
