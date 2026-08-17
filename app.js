@@ -5,6 +5,7 @@ const completionPercent = document.querySelector("#completionPercent");
 const completionText = document.querySelector("#completionText");
 const completedRequired = document.querySelector("#completedRequired");
 const totalRequired = document.querySelector("#totalRequired");
+const sectionStatusList = document.querySelector("#sectionStatusList");
 const missingList = document.querySelector("#missingList");
 const packetOutput = document.querySelector("#packetOutput");
 const navLinks = Array.from(document.querySelectorAll(".topnav a[href^='#']"));
@@ -64,6 +65,26 @@ function fieldGroupLabel(field) {
   return navLink?.textContent?.trim() || "Form";
 }
 
+function fieldGroupHash(field) {
+  const section = field.closest(".section");
+  return section?.id ? `#${section.id}` : "";
+}
+
+function requiredFieldGroups(fields) {
+  return fields.reduce((groups, field) => {
+    const group = fieldGroupLabel(field);
+    if (!groups.has(group)) {
+      groups.set(group, {
+        label: group,
+        hash: fieldGroupHash(field),
+        fields: [],
+      });
+    }
+    groups.get(group).fields.push(field);
+    return groups;
+  }, new Map());
+}
+
 function groupStatusText(groupFields) {
   const complete = groupFields.filter(fieldIsComplete).length;
   const remaining = groupFields.length - complete;
@@ -71,10 +92,42 @@ function groupStatusText(groupFields) {
   return `${remaining} needed · ${complete}/${groupFields.length} complete`;
 }
 
+function renderSectionStatuses(groupedFields) {
+  if (!sectionStatusList) return;
+
+  sectionStatusList.innerHTML = Array.from(groupedFields.values())
+    .map((group) => {
+      const complete = group.fields.filter(fieldIsComplete).length;
+      const remaining = group.fields.length - complete;
+      const isComplete = remaining === 0;
+      const statusText = isComplete
+        ? "Complete"
+        : `${remaining} still needed`;
+      const detailText = isComplete
+        ? `All ${group.fields.length} required fields are done.`
+        : `${complete}/${group.fields.length} required fields complete.`;
+
+      return `
+        <button
+          class="section-status-card ${isComplete ? "is-complete" : "is-needed"}"
+          type="button"
+          data-section-status="${escapeHtml(group.hash)}"
+        >
+          <span class="section-status-icon" aria-hidden="true">${isComplete ? "✓" : "!"}</span>
+          <span>
+            <strong>${escapeHtml(group.label)}</strong>
+            <small>${escapeHtml(statusText)} · ${escapeHtml(detailText)}</small>
+          </span>
+        </button>
+      `;
+    })
+    .join("");
+}
+
 function updateProgress() {
   const fields = uniqueRequiredFields();
   const complete = fields.filter(fieldIsComplete).length;
-  const percent = Math.round((complete / fields.length) * 100);
+  const percent = fields.length ? Math.round((complete / fields.length) * 100) : 0;
   statusRing.style.setProperty("--progress", `${percent}%`);
   completionPercent.textContent = `${percent}%`;
   completedRequired.textContent = String(complete);
@@ -85,34 +138,30 @@ function updateProgress() {
       : "Complete the required fields to generate a launch packet.";
 
   requiredFieldMap.clear();
-  const groupedFields = fields.reduce((groups, field) => {
-    const group = fieldGroupLabel(field);
-    if (!groups.has(group)) groups.set(group, []);
-    groups.get(group).push(field);
-    return groups;
-  }, new Map());
+  const groupedFields = requiredFieldGroups(fields);
+  renderSectionStatuses(groupedFields);
 
-  missingList.innerHTML = Array.from(groupedFields.entries())
-    .map(([group, groupFields]) => {
-      const isCollapsed = collapsedRequiredGroups.has(group);
-      const groupStatus = groupStatusText(groupFields);
-      const items = groupFields.map((field) => {
+  missingList.innerHTML = Array.from(groupedFields.values())
+    .map((group) => {
+      const isCollapsed = collapsedRequiredGroups.has(group.label);
+      const groupStatus = groupStatusText(group.fields);
+      const items = group.fields.map((field) => {
         const key = requiredFieldKey(field);
         requiredFieldMap.set(key, field);
-      const isComplete = fieldIsComplete(field);
-      const status = isComplete ? "Complete" : "Needed";
-      const symbol = isComplete ? "✓" : "!";
-      return `
-        <li class="${isComplete ? "is-complete" : "is-missing"}">
-          <button class="field-status-button" type="button" data-required-field="${escapeHtml(key)}">
-            <span class="status-symbol" aria-hidden="true">${symbol}</span>
-            <span>
-              <strong>${escapeHtml(labelFor(field))}</strong>
-              <small>${status}</small>
-            </span>
-          </button>
-        </li>
-      `;
+        const isComplete = fieldIsComplete(field);
+        const status = isComplete ? "Complete" : "Needed";
+        const symbol = isComplete ? "✓" : "!";
+        return `
+          <li class="${isComplete ? "is-complete" : "is-missing"}">
+            <button class="field-status-button" type="button" data-required-field="${escapeHtml(key)}">
+              <span class="status-symbol" aria-hidden="true">${symbol}</span>
+              <span>
+                <strong>${escapeHtml(labelFor(field))}</strong>
+                <small>${status}</small>
+              </span>
+            </button>
+          </li>
+        `;
       }).join("");
 
       return `
@@ -120,11 +169,11 @@ function updateProgress() {
           <button
             class="required-group-toggle"
             type="button"
-            data-required-group="${escapeHtml(group)}"
+            data-required-group="${escapeHtml(group.label)}"
             aria-expanded="${String(!isCollapsed)}"
           >
             <span class="group-caret" aria-hidden="true"></span>
-            <span class="group-title">${escapeHtml(group)}</span>
+            <span class="group-title">${escapeHtml(group.label)}</span>
             <span class="group-status">${escapeHtml(groupStatus)}</span>
           </button>
           <ul${isCollapsed ? " hidden" : ""}>${items}</ul>
@@ -624,6 +673,14 @@ missingList.addEventListener("click", (event) => {
   const button = event.target.closest("[data-required-field]");
   if (!button) return;
   focusRequiredField(button.dataset.requiredField);
+});
+sectionStatusList?.addEventListener("click", (event) => {
+  const button = event.target.closest("[data-section-status]");
+  const hash = button?.dataset.sectionStatus;
+  if (!hash) return;
+
+  setActiveNav(hash);
+  document.querySelector(hash)?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 for (const button of document.querySelectorAll("[data-review-button]")) {
   button.addEventListener("click", () => {

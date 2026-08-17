@@ -349,6 +349,92 @@ h3 {
   font-size: 1.45rem;
 }
 
+.section-status-list {
+  display: grid;
+  gap: 9px;
+}
+
+.section-status-card {
+  display: flex;
+  align-items: flex-start;
+  gap: 10px;
+  width: 100%;
+  min-height: 62px;
+  padding: 11px 12px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #fbfcfc;
+  color: var(--ink);
+  cursor: pointer;
+  text-align: left;
+  transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.16s ease;
+}
+
+.section-status-card:hover,
+.section-status-card:focus-visible {
+  transform: translateY(-1px);
+  border-color: var(--blue);
+  box-shadow: 0 10px 24px rgba(12, 41, 71, 0.1);
+  outline: none;
+}
+
+.section-status-card > span:last-child {
+  display: grid;
+  gap: 3px;
+  min-width: 0;
+}
+
+.section-status-card strong,
+.section-status-card small {
+  line-height: 1.25;
+}
+
+.section-status-card strong {
+  font-size: 0.9rem;
+  font-weight: 900;
+}
+
+.section-status-card small {
+  color: var(--ink-soft);
+  font-size: 0.74rem;
+  font-weight: 850;
+  text-transform: uppercase;
+}
+
+.section-status-icon {
+  display: grid;
+  place-items: center;
+  flex: 0 0 auto;
+  width: 25px;
+  height: 25px;
+  border-radius: 50%;
+  color: #fff;
+  font-size: 0.78rem;
+  font-weight: 900;
+}
+
+.section-status-card.is-complete {
+  border-color: rgba(42, 128, 88, 0.28);
+  background: #f1fbf5;
+}
+
+.section-status-card.is-complete .section-status-icon {
+  background: var(--success);
+}
+
+.section-status-card.is-complete strong {
+  color: var(--success);
+}
+
+.section-status-card.is-needed {
+  border-color: rgba(29, 90, 138, 0.2);
+  background: #f5f9fb;
+}
+
+.section-status-card.is-needed .section-status-icon {
+  background: var(--blue);
+}
+
 .notice {
   margin-bottom: 28px;
   padding: 16px 18px;
