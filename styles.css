@@ -479,8 +479,8 @@ body.role-admin [data-agent-only] {
   gap: 16px;
   justify-items: center;
   align-content: center;
-  min-height: calc(100svh - 126px);
-  margin: 18px 0 0;
+  min-height: calc(85svh - 126px);
+  margin-block: 3rem;
   padding: clamp(24px, 4vw, 44px) 22px;
   border: 1px solid rgba(29, 90, 138, 0.22);
   border-top: 8px solid var(--blue);
