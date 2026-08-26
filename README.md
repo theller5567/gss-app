@@ -27,6 +27,10 @@ Netlify build settings:
 - Build command: `npm run build && mkdir -p dist && cp index.html styles.css app.js field-help.json dist/`
 - Publish directory: `dist`
 
+Agent Mode submits to a Netlify Form named `gss-agent-intake`. In Netlify, open the site dashboard and add an email notification for that form to `travis@guidedseniorsolutions.net`. The submission includes a `submission_json` field that can be downloaded or copied, then imported in GSS Admin Mode.
+
+The GSS Admin password is a static front-end workflow gate. It is useful for hiding admin tools from normal agent users, but it is not a secure login system and should not be used to protect credentials or sensitive internal data.
+
 ## App Files
 
 - `index.html`: form structure and review layout

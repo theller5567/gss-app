@@ -43,6 +43,10 @@
     "title": "NPN",
     "body": "National Producer Number, if available. This can help verify producer identity for insurance-related setup and compliance records."
   },
+  "agentNotes": {
+    "title": "Agent-facing notes",
+    "body": "Use this for next steps, missing assets, approval reminders, or launch details that can be safely shared with the agent."
+  },
   "preferredDomain": {
     "title": "Preferred website URL or subdomain",
     "body": "Enter the desired website address. For GSS-branded agents, a subdomain such as agent.guidedseniorsolutions.net is usually cleaner and easier to manage."
@@ -134,6 +138,10 @@
   "sendingNumber": {
     "title": "Sending phone number",
     "body": "The SMS-enabled number assigned to this agent or campaign, if known. Leave blank if the number will be assigned after approval."
+  },
+  "requestedNumberCount": {
+    "title": "Requested sending number count",
+    "body": "Enter how many SMS numbers this business expects to use. If they need more than one number, an EIN is mandatory for A2P registration."
   },
   "messageFrequency": {
     "title": "Expected message frequency",

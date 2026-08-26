@@ -10,7 +10,7 @@
     >
     <link rel="stylesheet" href="styles.css">
   </head>
-  <body>
+  <body class="role-pending">
     <header class="topbar" aria-label="Guided Senior Solutions intake header">
       <a class="brand" href="#top" aria-label="Guided Senior Solutions intake home">
         <span class="brand-mark" aria-hidden="true">GSS</span>
@@ -23,12 +23,32 @@
         <a href="#launch-record">Agent Record</a>
         <a href="#website-intake">Website</a>
         <a href="#a2p-intake">A2P</a>
-        <a href="#review">Review</a>
+        <a href="#review" data-admin-only>Review</a>
       </nav>
     </header>
 
     <main id="top">
-      <section class="hero">
+      <section class="role-panel" aria-label="Agent launch intro">
+        <div>
+          <p class="eyebrow">Guided Senior Solutions</p>
+          <h1>Agent Launch Form</h1>
+          <p id="roleStatus">Complete this intake to start your agent website and A2P compliance packet.</p>
+        </div>
+        <div class="role-actions">
+          <button class="button primary" type="button" id="selectAgentRole">Continue to Agent Launch Form</button>
+          <button class="admin-link-button" type="button" id="selectAdminRole">For GSS admins click here to login.</button>
+        </div>
+        <form class="admin-login" id="adminLogin" hidden>
+          <label>
+            Admin password
+            <input id="adminPassword" type="password" autocomplete="current-password">
+          </label>
+          <button class="button primary" type="submit">Unlock Admin Tools</button>
+          <p id="adminLoginMessage" role="status"></p>
+        </form>
+      </section>
+
+      <section class="hero role-controlled">
         <div class="hero-copy">
           <p class="eyebrow">Two-form onboarding</p>
           <h1>Start the agent website and A2P packet.</h1>
@@ -58,7 +78,7 @@
         </aside>
       </section>
 
-      <section class="notice">
+      <section class="notice role-controlled">
         <strong>Compliance note:</strong>
         This app prepares operational information. Final legal language, Medicare disclaimers,
         SMS terms, and A2P campaign details should be reviewed by the business owner,
@@ -66,7 +86,7 @@
         <span class="required-marker" aria-label="required">*</span> are required.
       </section>
 
-      <section class="section section-record" id="launch-record">
+      <section class="section section-record role-controlled" id="launch-record">
         <div class="section-heading">
           <span class="step-circle">1</span>
           <div>
@@ -98,7 +118,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="panel">
+            <fieldset class="panel" data-admin-only>
               <legend>Launch tracking</legend>
               <div class="form-grid">
                 <label>
@@ -154,14 +174,22 @@
                 </label>
               </div>
             </fieldset>
+
+            <fieldset class="panel wide">
+              <legend>Launch notes</legend>
+              <label>
+                Additional notes for GSS
+                <textarea name="agentNotes" rows="4" placeholder="Add anything else GSS should know before building your website or preparing your A2P packet."></textarea>
+              </label>
+            </fieldset>
           </div>
         </form>
-        <div class="section-actions">
+        <div class="section-actions" data-admin-only>
           <button class="button primary" type="button" data-review-button>Review Agent Record</button>
         </div>
       </section>
 
-      <section class="section section-website" id="website-intake">
+      <section class="section section-website role-controlled" id="website-intake">
         <div class="section-heading">
           <span class="step-circle">2</span>
           <div>
@@ -193,7 +221,7 @@
                     <option>Unsure</option>
                   </select>
                 </label>
-                <label>
+                <label data-admin-only>
                   GHL location ID, if known
                   <input name="ghlLocationId">
                 </label>
@@ -261,12 +289,12 @@
             </fieldset>
           </div>
         </form>
-        <div class="section-actions">
+        <div class="section-actions" data-admin-only>
           <button class="button primary" type="button" data-review-button>Review Website Intake</button>
         </div>
       </section>
 
-      <section class="section section-a2p" id="a2p-intake">
+      <section class="section section-a2p role-controlled" id="a2p-intake">
         <div class="section-heading">
           <span class="step-circle">3</span>
           <div>
@@ -330,6 +358,7 @@
                   <input name="supportPhone" type="tel" required value="770.525.6911">
                 </label>
               </div>
+              <div class="inline-warning" id="einWarning" hidden></div>
             </fieldset>
 
             <fieldset class="panel">
@@ -346,15 +375,19 @@
                     <option>Appointment reminders</option>
                   </select>
                 </label>
-                <label>
+                <label data-admin-only>
                   Sending phone number, if assigned
                   <input name="sendingNumber" type="tel">
+                </label>
+                <label>
+                  Requested sending number count
+                  <input name="requestedNumberCount" type="number" min="1" step="1" value="1" required>
                 </label>
                 <label>
                   Expected message frequency
                   <input name="messageFrequency" value="Message frequency varies" required>
                 </label>
-                <label>
+                <label data-admin-only>
                   A2P status
                   <select name="a2pStatus">
                     <option>Not started</option>
@@ -368,7 +401,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="panel">
+            <fieldset class="panel" data-admin-only>
               <legend>Legal URLs</legend>
               <div class="form-grid">
                 <label>
@@ -444,7 +477,7 @@
               </div>
             </fieldset>
 
-            <fieldset class="panel wide">
+            <fieldset class="panel wide" data-admin-only>
               <legend>A2P notes</legend>
               <label>
                 Notes, blockers, or special compliance setup requests
@@ -454,11 +487,16 @@
           </div>
         </form>
         <div class="section-actions">
-          <button class="button primary" type="button" data-review-button>Review A2P Intake</button>
+          <button class="button primary" type="button" id="submitAgentIntake" data-agent-only>Submit Intake</button>
+          <button class="button" type="button" id="downloadAgentSubmission" data-agent-only>Download Backup Copy</button>
+          <button class="button primary" type="button" data-review-button data-admin-only>Review A2P Intake</button>
+          <p class="submission-status" id="agentSubmitStatus" data-agent-only role="status">
+            GSS will receive your intake automatically. The backup file is only needed if requested.
+          </p>
         </div>
       </section>
 
-      <section class="section section-review review-section" id="review">
+      <section class="section section-review review-section role-controlled" id="review" data-admin-only>
         <div class="section-heading">
           <span class="step-circle">4</span>
           <div>
@@ -469,8 +507,16 @@
         </div>
 
         <div class="action-bar">
+          <label class="file-import">
+            Import Agent JSON
+            <input id="importAgentJson" type="file" accept=".json,application/json">
+          </label>
+          <p class="import-note">Download or copy the <code>submission_json</code> from Netlify Forms, then import it here.</p>
           <button class="button primary" type="button" id="generatePacket">Generate Packet</button>
           <button class="button" type="button" id="copyPacket">Copy Summary</button>
+          <button class="button" type="button" id="copyCleanPacket">Copy Clean Packet</button>
+          <button class="button" type="button" id="downloadCleanPacket">Download Clean Packet</button>
+          <button class="button" type="button" id="downloadLegalPages">Download Legal Pages</button>
           <button class="button" type="button" id="downloadJson">Download JSON</button>
           <button class="button" type="button" id="printTop">Print Packet</button>
           <button class="button" type="button" id="saveDraft">Save Draft</button>
@@ -489,6 +535,17 @@
         </div>
       </section>
     </main>
+
+    <form name="gss-agent-intake" netlify netlify-honeypot="bot-field" hidden>
+      <input type="hidden" name="form-name" value="gss-agent-intake">
+      <input type="hidden" name="bot-field">
+      <input type="hidden" name="recipient" value="travis@guidedseniorsolutions.net">
+      <input type="hidden" name="agent_name">
+      <input type="hidden" name="agent_email">
+      <input type="hidden" name="company_name">
+      <input type="hidden" name="submitted_at">
+      <textarea name="submission_json"></textarea>
+    </form>
 
     <footer class="footer">
       <p>
