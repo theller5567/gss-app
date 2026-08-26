@@ -1,5 +1,4 @@
 const forms = Array.from(document.querySelectorAll("[data-intake-form]"));
-const requiredFields = Array.from(document.querySelectorAll("[data-intake-form] [required]"));
 const statusRing = document.querySelector("#statusRing");
 const completionPercent = document.querySelector("#completionPercent");
 const completionText = document.querySelector("#completionText");
@@ -26,10 +25,29 @@ const submissionRecipient = "travis@guidedseniorsolutions.net";
 const submissionSchemaVersion = 1;
 const requiredFieldMap = new Map();
 const collapsedRequiredGroups = new Set();
+const initializedRequiredGroups = new Set();
+const currentDomainDetails = document.querySelector("[data-current-domain-details]");
+const currentDomainFields = Array.from(document.querySelectorAll("[data-current-domain-field]"));
+const brandGeneratedSections = Array.from(document.querySelectorAll("[data-brand-generated-section]"));
+const brandGeneratedFieldNames = [
+  "optInPageUrl",
+  "consentText",
+  "messageFlow",
+  "optInConfirmation",
+  "helpResponse",
+  "stopResponse",
+  "sampleMessage1",
+  "sampleMessage2",
+];
+const generatedSmsValues = new Map();
 let currentRole = "";
 let adminUnlocked = false;
 
-totalRequired.textContent = String(requiredFields.length);
+totalRequired.textContent = String(getRequiredFields().length);
+
+function getRequiredFields() {
+  return Array.from(document.querySelectorAll("[data-intake-form] [required]"));
+}
 
 function isAdminMode() {
   return currentRole === "admin" && adminUnlocked;
@@ -48,6 +66,7 @@ function isAgentOnlyElement(element) {
 }
 
 function isFieldActiveForCurrentRole(field) {
+  if (field.disabled || field.closest("[hidden]")) return false;
   if (isAdminOnlyElement(field) && !isAdminMode()) return false;
   if (isAgentOnlyElement(field) && !isAgentMode()) return false;
   return true;
@@ -83,7 +102,7 @@ function labelFor(field) {
 
 function uniqueRequiredFields() {
   const seen = new Set();
-  return requiredFields.filter((field) => {
+  return getRequiredFields().filter((field) => {
     if (!isFieldActiveForCurrentRole(field)) return false;
     const key = field.type === "checkbox"
       ? `${field.name}:${field.value}`
@@ -180,6 +199,12 @@ function updateProgress() {
 
   requiredFieldMap.clear();
   const groupedFields = requiredFieldGroups(fields);
+  for (const group of groupedFields.values()) {
+    if (!initializedRequiredGroups.has(group.label)) {
+      collapsedRequiredGroups.add(group.label);
+      initializedRequiredGroups.add(group.label);
+    }
+  }
   renderSectionStatuses(groupedFields);
   const data = collectFormData();
   renderEinWarning(data);
@@ -280,6 +305,7 @@ function setFormData(data) {
       }
     }
   }
+  syncConditionalFields();
 }
 
 function setWorkflowRole(role) {
@@ -297,6 +323,7 @@ function setWorkflowRole(role) {
       : "Agent Mode is active. Complete the intake, submit it to GSS, and download a backup JSON file.";
   }
 
+  syncConditionalFields();
   markRequiredFields();
   updateProgress();
 }
@@ -322,6 +349,7 @@ function restoreWorkflowRole() {
   document.body.classList.remove("role-agent", "role-admin", "admin-locked");
   if (adminLogin) adminLogin.hidden = true;
   if (roleStatus) roleStatus.textContent = "Complete this intake to start your agent website and A2P compliance packet.";
+  syncConditionalFields();
 }
 
 function asList(value) {
@@ -355,6 +383,126 @@ function fieldDataIsComplete(data, name) {
 
 function fieldsComplete(data, names) {
   return names.every((name) => fieldDataIsComplete(data, name));
+}
+
+function shouldCollectCurrentDomain(data) {
+  return cleanValue(data.hasCurrentWebsite).toLowerCase() === "yes";
+}
+
+function syncCurrentDomainFields(data = collectFormData()) {
+  const shouldShow = shouldCollectCurrentDomain(data);
+  if (currentDomainDetails) currentDomainDetails.hidden = !shouldShow;
+
+  for (const field of currentDomainFields) {
+    field.disabled = !shouldShow;
+    field.required = shouldShow;
+    if (!shouldShow) {
+      field.value = "";
+      field.setCustomValidity("");
+    }
+  }
+}
+
+function smsTemplateValues(data) {
+  const brand = cleanValue(data.dbaName);
+  const phone = cleanValue(data.supportPhone) || cleanValue(data.agentPhone) || "770.525.6911";
+  const email = cleanValue(data.supportEmail) || cleanValue(data.agentEmail) || "josh@guidedseniorsolutions.net";
+  return {
+    consentText: `I agree to receive text messages from ${brand} about Medicare education, appointment reminders, customer care, and related insurance services. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of purchase.`,
+    messageFlow: `Consumers opt in by visiting the ${brand} website and submitting a contact, webinar, or appointment form. The form asks for their mobile phone number and includes an unchecked checkbox where they agree to receive text messages from ${brand} about Medicare education, appointment reminders, customer care, and related insurance services. The form links to the Privacy Policy and Terms & Conditions. Consumers may opt out at any time by replying STOP or get help by replying HELP.`,
+    optInConfirmation: `Welcome to ${brand}. You may receive Medicare education, appointment reminders, and customer care texts. Message frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel.`,
+    helpResponse: `${brand}: For help, call ${phone} or email ${email}. Msg & data rates may apply. Message frequency varies. Reply STOP to cancel.`,
+    stopResponse: `${brand}: You are unsubscribed and will no longer receive text messages from us. Reply HELP for help.`,
+    sampleMessage1: `${brand} reminder: Hi [First Name], your Medicare education appointment is scheduled for [Date] at [Time]. Reply HELP for help or STOP to cancel texts.`,
+    sampleMessage2: `${brand}: Your Medicare webinar starts [Date] at [Time]. Join here: [Link]. Msg & data rates may apply. Reply STOP to opt out.`,
+  };
+}
+
+function fieldHasGeneratedSmsCopy(field, templates) {
+  if (!field) return false;
+  const previous = generatedSmsValues.get(field.name);
+  const value = cleanValue(field.value);
+  return !value || value === previous || Object.values(templates).includes(value);
+}
+
+function seedGeneratedSmsValues() {
+  for (const name of brandGeneratedFieldNames) {
+    const field = document.querySelector(`[name="${CSS.escape(name)}"]`);
+    if (field && cleanValue(field.value)) {
+      generatedSmsValues.set(name, cleanValue(field.value));
+    }
+  }
+}
+
+function syncBrandGeneratedFields(data = collectFormData()) {
+  const hasBrand = Boolean(cleanValue(data.dbaName));
+  const templates = smsTemplateValues(data);
+
+  for (const section of brandGeneratedSections) {
+    section.hidden = !hasBrand;
+    for (const field of Array.from(section.querySelectorAll("input, select, textarea"))) {
+      field.disabled = !hasBrand;
+      if (!hasBrand) continue;
+      if (templates[field.name] && fieldHasGeneratedSmsCopy(field, templates)) {
+        field.value = templates[field.name];
+        generatedSmsValues.set(field.name, templates[field.name]);
+      }
+    }
+  }
+}
+
+function urlValidationMessage(field) {
+  const value = cleanValue(field.value);
+  if (!value || field.disabled) return "";
+  if (/\s/.test(value)) return "Remove spaces from the URL.";
+  if (!/^https?:\/\//i.test(value)) return "Enter the full URL, including http:// or https://.";
+
+  try {
+    const url = new URL(value);
+    if (!["http:", "https:"].includes(url.protocol)) return "URL must begin with http:// or https://.";
+    if (!url.hostname.includes(".")) return "Enter a public website address, such as https://example.com.";
+  } catch {
+    return "Enter a complete valid URL, such as https://example.com/contact.";
+  }
+
+  return "";
+}
+
+function validationMessageElement(field) {
+  const label = field.closest("label");
+  if (!label) return null;
+  let message = label.querySelector(":scope > .field-validation");
+  if (!message) {
+    message = document.createElement("small");
+    message.className = "field-validation";
+    label.append(message);
+  }
+  return message;
+}
+
+function validateUrlField(field) {
+  if (field.type !== "url") return true;
+  const message = urlValidationMessage(field);
+  field.setCustomValidity(message);
+  const messageElement = validationMessageElement(field);
+  if (messageElement) {
+    messageElement.textContent = message;
+    messageElement.hidden = !message;
+  }
+  return !message;
+}
+
+function validateUrlFields() {
+  for (const field of document.querySelectorAll('[data-intake-form] input[type="url"]')) {
+    validateUrlField(field);
+  }
+}
+
+function syncConditionalFields() {
+  const data = collectFormData();
+  syncCurrentDomainFields(data);
+  syncBrandGeneratedFields(data);
+  validateUrlFields();
 }
 
 function acknowledgementIsComplete(data) {
@@ -861,8 +1009,12 @@ function cleanLaunchPacketText(data, options = {}) {
       ["Support phone", data.supportPhone],
     ]),
     textSection("Website Build", [
-      ["Preferred domain", data.preferredDomain],
-      ["DNS owner", data.dnsOwner],
+      ["Preferred website URL", data.preferredDomain],
+      ["Current website/domain", data.hasCurrentWebsite],
+      ["Current website URL", data.currentWebsiteUrl],
+      ["Website/domain owner", data.domainOwnerName],
+      ["Owner email", data.domainOwnerEmail],
+      ["Owner phone", data.domainOwnerPhone],
       ["Existing GHL", data.existingGhl],
       ["GHL location ID", data.ghlLocationId],
       ["Calendar link", data.calendarLink],
@@ -949,8 +1101,12 @@ function generatePacket() {
       ["Support phone", data.supportPhone],
     ])}
     ${packetSection("Website Build", [
-      ["Preferred domain", data.preferredDomain],
-      ["DNS owner", data.dnsOwner],
+      ["Preferred website URL", data.preferredDomain],
+      ["Current website/domain", data.hasCurrentWebsite],
+      ["Current website URL", data.currentWebsiteUrl],
+      ["Website/domain owner", data.domainOwnerName],
+      ["Owner email", data.domainOwnerEmail],
+      ["Owner phone", data.domainOwnerPhone],
       ["Existing GHL", data.existingGhl],
       ["GHL location ID", data.ghlLocationId],
       ["Calendar link", data.calendarLink],
@@ -1043,14 +1199,21 @@ function activeMissingRequiredField() {
   return uniqueRequiredFields().find((field) => !fieldIsComplete(field));
 }
 
-function validateActiveRequiredFields() {
-  const missingField = activeMissingRequiredField();
+function activeInvalidField() {
+  validateUrlFields();
+  return Array.from(document.querySelectorAll("[data-intake-form] input[name], [data-intake-form] select[name], [data-intake-form] textarea[name]"))
+    .find((field) => isFieldActiveForCurrentRole(field) && !field.checkValidity());
+}
+
+function validateActiveFields() {
+  const missingField = activeInvalidField() || activeMissingRequiredField();
   if (!missingField) return true;
 
   focusField(missingField);
   missingField.reportValidity?.();
   if (agentSubmitStatus && isAgentMode()) {
-    agentSubmitStatus.textContent = `Please complete ${labelFor(missingField)} before submitting.`;
+    const action = missingField.validity?.valueMissing ? "complete" : "review";
+    agentSubmitStatus.textContent = `Please ${action} ${labelFor(missingField)} before submitting.`;
   }
   return false;
 }
@@ -1072,7 +1235,7 @@ function buildAgentSubmission() {
 }
 
 function downloadAgentSubmission() {
-  if (isAgentMode() && !validateActiveRequiredFields()) return;
+  if (isAgentMode() && !validateActiveFields()) return;
   const submission = buildAgentSubmission();
   downloadTextFile(
     `gss-agent-intake-${agentSlugFromData(submission.data)}.json`,
@@ -1085,19 +1248,24 @@ function downloadAgentSubmission() {
 }
 
 function encodeNetlifySubmission(submission) {
-  const params = new URLSearchParams();
-  params.set("form-name", submissionFormName);
-  params.set("recipient", submissionRecipient);
-  params.set("agent_name", submission.agentName);
-  params.set("agent_email", submission.agentEmail);
-  params.set("company_name", submission.companyName);
-  params.set("submitted_at", submission.submittedAt);
-  params.set("submission_json", JSON.stringify(submission, null, 2));
-  return params.toString();
+  const formData = new FormData();
+  const json = JSON.stringify(submission, null, 2);
+  const fileName = `gss-agent-intake-${agentSlugFromData(submission.data)}.json`;
+  const file = new Blob([json], { type: "application/json" });
+
+  formData.set("form-name", submissionFormName);
+  formData.set("recipient", submissionRecipient);
+  formData.set("agent_name", submission.agentName);
+  formData.set("agent_email", submission.agentEmail);
+  formData.set("company_name", submission.companyName);
+  formData.set("submitted_at", submission.submittedAt);
+  formData.set("submission_file_note", "Submission JSON was uploaded as a file with this form entry.");
+  formData.set("submission_json_file", file, fileName);
+  return formData;
 }
 
 async function submitAgentIntake() {
-  if (!validateActiveRequiredFields()) return;
+  if (!validateActiveFields()) return;
 
   const submission = buildAgentSubmission();
   if (agentSubmitButton) agentSubmitButton.disabled = true;
@@ -1106,7 +1274,6 @@ async function submitAgentIntake() {
   try {
     const response = await fetch("/", {
       method: "POST",
-      headers: { "Content-Type": "application/x-www-form-urlencoded" },
       body: encodeNetlifySubmission(submission),
     });
 
@@ -1128,13 +1295,31 @@ async function submitAgentIntake() {
 }
 
 function normalizeImportedSubmission(json) {
+  if (typeof json === "string") {
+    try {
+      return normalizeImportedSubmission(JSON.parse(json));
+    } catch {
+      return json;
+    }
+  }
+
   if (json?.submissionType === "gss-agent-intake" && json.data) return json.data;
+  if (json?.submission_json) return normalizeImportedSubmission(json.submission_json);
+  if (json?.data?.submission_json) return normalizeImportedSubmission(json.data.submission_json);
+  if (json?.formData?.submission_json) return normalizeImportedSubmission(json.formData.submission_json);
+  if (json?.submission?.data) return normalizeImportedSubmission(json.submission);
   return json;
 }
 
 function importSubmissionData(data) {
+  if (!data || typeof data !== "object" || Array.isArray(data)) {
+    throw new Error("Imported file does not contain usable intake data.");
+  }
+
   const before = collectFormData();
   setFormData(data);
+  syncConditionalFields();
+  markRequiredFields();
   saveDraft();
   updateProgress();
   generatePacket();
@@ -1144,6 +1329,7 @@ function importSubmissionData(data) {
   if (roleStatus) {
     roleStatus.textContent = `Imported agent JSON and updated ${importedCount} field${importedCount === 1 ? "" : "s"} for review.`;
   }
+  document.querySelector("#review")?.scrollIntoView({ behavior: "smooth", block: "start" });
 }
 
 async function handleAgentJsonImport(event) {
@@ -1435,6 +1621,13 @@ function addRequiredMarker(target, beforeNode) {
 }
 
 function markRequiredFields() {
+  for (const marker of document.querySelectorAll("[data-intake-form] .required-marker")) {
+    marker.remove();
+  }
+  for (const label of document.querySelectorAll("[data-intake-form] .is-required-label")) {
+    label.classList.remove("is-required-label");
+  }
+
   for (const field of uniqueRequiredFields()) {
     if (field.type === "radio") {
       const legend = field.closest("fieldset")?.querySelector("legend");
@@ -1515,8 +1708,18 @@ async function loadFieldHelpers() {
 }
 
 document.addEventListener("click", () => closeOpenHelpers());
+document.addEventListener("click", (event) => {
+  for (const menu of document.querySelectorAll(".action-menu[open]")) {
+    if (!menu.contains(event.target)) menu.removeAttribute("open");
+  }
+});
 document.addEventListener("keydown", (event) => {
   if (event.key === "Escape") closeOpenHelpers();
+  if (event.key === "Escape") {
+    for (const menu of document.querySelectorAll(".action-menu[open]")) {
+      menu.removeAttribute("open");
+    }
+  }
 });
 
 document.querySelector("#selectAgentRole")?.addEventListener("click", () => {
@@ -1541,11 +1744,24 @@ adminLogin?.addEventListener("submit", (event) => {
 
 for (const currentForm of forms) {
   currentForm.addEventListener("input", () => {
+    syncConditionalFields();
+    markRequiredFields();
     updateProgress();
     saveDraft();
   });
 
   currentForm.addEventListener("change", () => {
+    syncConditionalFields();
+    markRequiredFields();
+    updateProgress();
+    saveDraft();
+  });
+}
+
+for (const field of document.querySelectorAll('[data-intake-form] input[type="url"]')) {
+  field.addEventListener("blur", () => {
+    field.value = cleanValue(field.value);
+    validateUrlField(field);
     updateProgress();
     saveDraft();
   });
@@ -1564,6 +1780,12 @@ document.querySelector("#downloadLegalPages").addEventListener("click", (event) 
 agentSubmitButton?.addEventListener("click", submitAgentIntake);
 downloadAgentSubmissionButton?.addEventListener("click", downloadAgentSubmission);
 importAgentJson?.addEventListener("change", handleAgentJsonImport);
+document.querySelector(".action-menu-list")?.addEventListener("click", (event) => {
+  if (!event.target.closest("button")) return;
+  window.setTimeout(() => {
+    event.currentTarget.closest(".action-menu")?.removeAttribute("open");
+  }, 0);
+});
 document.querySelector("#printTop").addEventListener("click", () => {
   generatePacket();
   window.print();
@@ -1642,10 +1864,14 @@ document.querySelector("#clearDraft").addEventListener("click", () => {
   for (const currentForm of forms) {
     currentForm.reset();
   }
+  syncConditionalFields();
+  markRequiredFields();
   packetOutput.innerHTML = "<h3>Launch packet will appear here.</h3><p>Complete the forms and select Generate Packet.</p>";
   updateProgress();
 });
 
+seedGeneratedSmsValues();
+syncConditionalFields();
 loadDraft();
 restoreWorkflowRole();
 updateProgress();

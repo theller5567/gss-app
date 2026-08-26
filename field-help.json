@@ -48,12 +48,28 @@
     "body": "Use this for next steps, missing assets, approval reminders, or launch details that can be safely shared with the agent."
   },
   "preferredDomain": {
-    "title": "Preferred website URL or subdomain",
-    "body": "Enter the desired website address. For GSS-branded agents, a subdomain such as agent.guidedseniorsolutions.net is usually cleaner and easier to manage."
+    "title": "Preferred website URL",
+    "body": "Enter the full desired website address, including https:// or http://. For GSS-branded agents, a subdomain such as https://agent.guidedseniorsolutions.net is usually cleaner and easier to manage."
   },
-  "dnsOwner": {
-    "title": "DNS owner",
-    "body": "Who controls the domain settings? Enter the registrar, vendor, or person with DNS access so the website can be connected when ready."
+  "hasCurrentWebsite": {
+    "title": "Current website or domain",
+    "body": "Choose Yes only if the agent already has a public website or owns a domain that GSS may need to connect, redirect, or reference."
+  },
+  "currentWebsiteUrl": {
+    "title": "Current website URL",
+    "body": "Enter the full public website address, including https:// or http://. Example: https://example.com."
+  },
+  "domainOwnerName": {
+    "title": "Website/domain owner",
+    "body": "Name the person, agency, registrar, or vendor that controls the current website or domain. This helps GSS know who to contact for DNS access."
+  },
+  "domainOwnerEmail": {
+    "title": "Owner email",
+    "body": "Best email for the person or company that can approve DNS changes, connect a subdomain, or update the existing website."
+  },
+  "domainOwnerPhone": {
+    "title": "Owner phone",
+    "body": "Best phone number for the person or company that controls the current website or domain, if a quicker follow-up is needed."
   },
   "existingGhl": {
     "title": "Existing GHL sub-account",
@@ -77,11 +93,11 @@
   },
   "calendarLink": {
     "title": "Calendar link",
-    "body": "Paste the GHL, Calendly, or other booking link that should appear on the site. If no calendar exists yet, leave notes for the build team."
+    "body": "Optional. Paste the full GHL, Calendly, or other booking URL, including https:// or http://. If no calendar exists yet, leave this blank."
   },
   "headshotLink": {
     "title": "Headshot or logo link",
-    "body": "Provide a public link to the agent headshot or logo. Make sure the link does not require a login and that the image is approved for public use."
+    "body": "Optional. Provide a public URL to the agent headshot or logo, including https:// or http://. Make sure the link opens without requiring a login."
   },
   "services": {
     "title": "Services to show",
@@ -153,23 +169,23 @@
   },
   "privacyUrl": {
     "title": "Privacy Policy URL",
-    "body": "Public URL that opens without login. It should include mobile/SMS consent non-sharing language and match the brand used in A2P registration."
+    "body": "Public URL that opens without login. Include the full address with https:// or http://. It should include mobile/SMS consent non-sharing language and match the brand used in A2P registration."
   },
   "termsUrl": {
     "title": "Terms & Conditions URL",
-    "body": "Public URL that opens without login. Terms should include or link to SMS terms, HELP/STOP instructions, message frequency, and carrier disclaimer."
+    "body": "Public URL that opens without login. Include the full address with https:// or http://. Terms should include or link to SMS terms, HELP/STOP instructions, message frequency, and carrier disclaimer."
   },
   "smsTermsUrl": {
     "title": "SMS Terms URL",
-    "body": "Use this if SMS terms are on a separate page. If SMS terms are included inside the main Terms page, this can be left blank or use the Terms URL."
+    "body": "Use this if SMS terms are on a separate page. Include the full address with https:// or http://. If SMS terms are included inside the main Terms page, this can be left blank or use the Terms URL."
   },
   "screenshotPacketUrl": {
     "title": "Screenshot packet URL",
-    "body": "Public view-only folder showing the opt-in form, consent checkbox, footer legal links, legal pages, and thank-you page. Useful when reviewers need proof of the opt-in path."
+    "body": "Public view-only folder URL showing the opt-in form, consent checkbox, footer legal links, legal pages, and thank-you page. Include https:// or http:// and make sure it opens without login."
   },
   "optInPageUrl": {
     "title": "Public opt-in page URL",
-    "body": "The exact page where consumers submit their phone number and agree to receive texts. This page should show the unchecked SMS consent checkbox and legal links."
+    "body": "The exact page where consumers submit their phone number and agree to receive texts. Enter the full URL with https:// or http://. This page should show the unchecked SMS consent checkbox and legal links."
   },
   "consentText": {
     "title": "Consent checkbox text",

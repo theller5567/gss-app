@@ -205,12 +205,17 @@
               <legend>Domain + GHL setup</legend>
               <div class="form-grid">
                 <label>
-                  Preferred website URL or subdomain
-                  <input name="preferredDomain" placeholder="agent.guidedseniorsolutions.net" required>
+                  Preferred website URL
+                  <input name="preferredDomain" type="url" placeholder="https://agent.guidedseniorsolutions.net" required>
                 </label>
                 <label>
-                  Existing domain login / DNS owner
-                  <input name="dnsOwner" placeholder="Name or registrar" required>
+                  Do you currently have a website or domain?
+                  <select name="hasCurrentWebsite" required>
+                    <option value="">Select</option>
+                    <option value="Yes">Yes</option>
+                    <option value="No">No</option>
+                    <option value="Unsure">Unsure</option>
+                  </select>
                 </label>
                 <label>
                   Existing GHL sub-account?
@@ -225,6 +230,29 @@
                   GHL location ID, if known
                   <input name="ghlLocationId">
                 </label>
+              </div>
+              <div class="conditional-panel" data-current-domain-details hidden>
+                <p class="conditional-note">
+                  Add the best contact for the person or company that controls the current website or domain.
+                </p>
+                <div class="form-grid">
+                  <label>
+                    Current website URL
+                    <input name="currentWebsiteUrl" type="url" placeholder="https://example.com" data-current-domain-field>
+                  </label>
+                  <label>
+                    Website/domain owner name
+                    <input name="domainOwnerName" placeholder="Owner, agency, registrar, or vendor" data-current-domain-field>
+                  </label>
+                  <label>
+                    Owner email
+                    <input name="domainOwnerEmail" type="email" autocomplete="email" data-current-domain-field>
+                  </label>
+                  <label>
+                    Owner phone
+                    <input name="domainOwnerPhone" type="tel" autocomplete="tel" data-current-domain-field>
+                  </label>
+                </div>
               </div>
             </fieldset>
 
@@ -255,11 +283,11 @@
                 </label>
                 <label>
                   Calendar link
-                  <input name="calendarLink" type="url" placeholder="https://..." required>
+                  <input name="calendarLink" type="url" placeholder="https://...">
                 </label>
                 <label>
                   Headshot or logo link
-                  <input name="headshotLink" type="url" placeholder="Public Drive, Dropbox, or website URL" required>
+                  <input name="headshotLink" type="url" placeholder="https://drive.google.com/...">
                 </label>
               </div>
             </fieldset>
@@ -423,8 +451,11 @@
               </div>
             </fieldset>
 
-            <fieldset class="panel wide">
+            <fieldset class="panel wide" data-brand-generated-section>
               <legend>Opt-in flow</legend>
+              <p class="conditional-note" data-brand-generated-note>
+                Enter the DBA / public brand name above to generate editable opt-in language.
+              </p>
               <div class="form-grid">
                 <label>
                   Public opt-in page URL
@@ -441,8 +472,11 @@
               </div>
             </fieldset>
 
-            <fieldset class="panel wide">
+            <fieldset class="panel wide" data-brand-generated-section>
               <legend>Required SMS templates</legend>
+              <p class="conditional-note" data-brand-generated-note>
+                Enter the DBA / public brand name above to generate editable SMS templates.
+              </p>
               <div class="form-grid">
                 <label>
                   Opt-in confirmation
@@ -511,16 +545,21 @@
             Import Agent JSON
             <input id="importAgentJson" type="file" accept=".json,application/json">
           </label>
-          <p class="import-note">Download or copy the <code>submission_json</code> from Netlify Forms, then import it here.</p>
+          <p class="import-note">Download the uploaded agent JSON file from Netlify Forms, then import it here to generate the packet.</p>
           <button class="button primary" type="button" id="generatePacket">Generate Packet</button>
-          <button class="button" type="button" id="copyPacket">Copy Summary</button>
-          <button class="button" type="button" id="copyCleanPacket">Copy Clean Packet</button>
-          <button class="button" type="button" id="downloadCleanPacket">Download Clean Packet</button>
-          <button class="button" type="button" id="downloadLegalPages">Download Legal Pages</button>
-          <button class="button" type="button" id="downloadJson">Download JSON</button>
-          <button class="button" type="button" id="printTop">Print Packet</button>
-          <button class="button" type="button" id="saveDraft">Save Draft</button>
-          <button class="button danger" type="button" id="clearDraft">Clear Draft</button>
+          <details class="action-menu">
+            <summary class="button">Actions</summary>
+            <div class="action-menu-list">
+              <button class="button" type="button" id="copyPacket">Copy Summary</button>
+              <button class="button" type="button" id="copyCleanPacket">Copy Clean Packet</button>
+              <button class="button" type="button" id="downloadCleanPacket">Download Clean Packet</button>
+              <button class="button" type="button" id="downloadLegalPages">Download Legal Pages</button>
+              <button class="button" type="button" id="downloadJson">Download JSON</button>
+              <button class="button" type="button" id="printTop">Print Packet</button>
+              <button class="button" type="button" id="saveDraft">Save Draft</button>
+              <button class="button danger" type="button" id="clearDraft">Clear Draft</button>
+            </div>
+          </details>
         </div>
 
         <div class="packet-layout">
@@ -536,7 +575,7 @@
       </section>
     </main>
 
-    <form name="gss-agent-intake" netlify netlify-honeypot="bot-field" hidden>
+    <form name="gss-agent-intake" netlify netlify-honeypot="bot-field" enctype="multipart/form-data" hidden>
       <input type="hidden" name="form-name" value="gss-agent-intake">
       <input type="hidden" name="bot-field">
       <input type="hidden" name="recipient" value="travis@guidedseniorsolutions.net">
@@ -544,7 +583,8 @@
       <input type="hidden" name="agent_email">
       <input type="hidden" name="company_name">
       <input type="hidden" name="submitted_at">
-      <textarea name="submission_json"></textarea>
+      <input type="hidden" name="submission_file_note">
+      <input type="file" name="submission_json_file" accept="application/json,.json">
     </form>
 
     <footer class="footer">

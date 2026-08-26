@@ -665,6 +665,19 @@ body.role-admin [data-agent-only] {
   font-weight: 700;
 }
 
+.conditional-panel {
+  margin-top: 16px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+
+.conditional-note {
+  margin: 0 0 14px;
+  color: var(--ink-soft);
+  font-size: 0.86rem;
+  font-weight: 750;
+}
+
 legend {
   padding: 0 6px;
   color: var(--ink);
@@ -822,6 +835,28 @@ textarea:focus {
   outline: none;
 }
 
+input:disabled,
+select:disabled,
+textarea:disabled {
+  background: #f3f6f8;
+  color: #7b8b99;
+  cursor: not-allowed;
+}
+
+input:user-invalid,
+select:user-invalid,
+textarea:user-invalid {
+  border-color: var(--danger);
+}
+
+.field-validation {
+  margin-top: -2px;
+  color: var(--danger);
+  font-size: 0.78rem;
+  font-weight: 800;
+  line-height: 1.35;
+}
+
 .radio-grid,
 .check-grid {
   display: grid;
@@ -911,7 +946,58 @@ textarea:focus {
 }
 
 .action-bar {
+  position: relative;
   margin-bottom: 18px;
+}
+
+.action-menu {
+  position: relative;
+  flex: 0 0 auto;
+}
+
+.action-menu summary {
+  list-style: none;
+}
+
+.action-menu summary::-webkit-details-marker {
+  display: none;
+}
+
+.action-menu summary::after {
+  content: "";
+  display: inline-block;
+  width: 0;
+  height: 0;
+  margin-left: 8px;
+  border-right: 5px solid transparent;
+  border-left: 5px solid transparent;
+  border-top: 6px solid currentColor;
+  vertical-align: middle;
+}
+
+.action-menu[open] summary {
+  border-color: var(--blue);
+  box-shadow: 0 0 0 4px rgba(29, 90, 138, 0.14);
+}
+
+.action-menu-list {
+  position: absolute;
+  top: calc(100% + 8px);
+  right: 0;
+  z-index: 30;
+  display: grid;
+  gap: 8px;
+  width: min(260px, calc(100vw - 32px));
+  padding: 10px;
+  border: 1px solid var(--line);
+  border-radius: 8px;
+  background: #ffffff;
+  box-shadow: 0 18px 42px rgba(12, 41, 71, 0.18);
+}
+
+.action-menu-list .button {
+  justify-content: flex-start;
+  width: 100%;
 }
 
 .file-import {
