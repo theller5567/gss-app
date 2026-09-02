@@ -93,11 +93,11 @@ function labelFor(field) {
 
   const label = field.closest("label");
   if (label) {
-    return label.dataset.fieldLabel || label.textContent.replace(/\s+/g, " ").trim();
+    return cleanLabelText(label.dataset.fieldLabel || label.textContent);
   }
   const fieldset = field.closest("fieldset");
   const legend = fieldset?.querySelector("legend")?.textContent?.trim();
-  return legend || field.name;
+  return cleanLabelText(legend || field.name);
 }
 
 function uniqueRequiredFields() {
@@ -265,6 +265,8 @@ function collectFormData(options = {}) {
 
       if (element.type === "checkbox" || element.type === "radio") {
         if (element.checked) formData.append(element.name, element.value);
+      } else if (element.type === "url") {
+        formData.append(element.name, normalizeUrlValue(element.value));
       } else {
         formData.append(element.name, element.value);
       }
@@ -301,11 +303,33 @@ function setFormData(data) {
       } else if (element.type === "radio") {
         element.checked = value === element.value;
       } else if (value !== undefined && !Array.isArray(value)) {
-        element.value = value;
+        element.value = element.type === "url" ? normalizeUrlValue(value) : value;
       }
     }
   }
   syncConditionalFields();
+}
+
+function clearIntakeForms() {
+  localStorage.removeItem(storageKey);
+  generatedSmsValues.clear();
+  for (const currentForm of forms) {
+    for (const element of currentForm.elements) {
+      if (!element.name) continue;
+      if (element.type === "checkbox" || element.type === "radio") {
+        element.checked = false;
+      } else if (element.tagName === "SELECT") {
+        element.selectedIndex = 0;
+      } else {
+        element.value = "";
+      }
+      element.setCustomValidity?.("");
+    }
+  }
+  seedGeneratedSmsValues();
+  syncConditionalFields();
+  markRequiredFields();
+  updateProgress();
 }
 
 function setWorkflowRole(role) {
@@ -385,6 +409,12 @@ function fieldsComplete(data, names) {
   return names.every((name) => fieldDataIsComplete(data, name));
 }
 
+function normalizeUrlValue(value) {
+  const text = cleanValue(value);
+  const markdownLink = text.match(/^\[[^\]]+\]\((https?:\/\/[^)\s]+)\)$/i);
+  return markdownLink ? markdownLink[1] : text;
+}
+
 function shouldCollectCurrentDomain(data) {
   return cleanValue(data.hasCurrentWebsite).toLowerCase() === "yes";
 }
@@ -403,11 +433,31 @@ function syncCurrentDomainFields(data = collectFormData()) {
   }
 }
 
+function smsBrandName(data) {
+  return cleanValue(data.dbaName) || cleanValue(data.legalBusinessName);
+}
+
+function defaultOptInPageUrl(data) {
+  const preferredUrl = normalizeUrlValue(data.preferredDomain);
+  if (!preferredUrl) return "";
+
+  try {
+    const url = new URL(preferredUrl);
+    url.pathname = "/contact";
+    url.search = "";
+    url.hash = "";
+    return url.toString();
+  } catch {
+    return "";
+  }
+}
+
 function smsTemplateValues(data) {
-  const brand = cleanValue(data.dbaName);
+  const brand = smsBrandName(data);
   const phone = cleanValue(data.supportPhone) || cleanValue(data.agentPhone) || "770.525.6911";
   const email = cleanValue(data.supportEmail) || cleanValue(data.agentEmail) || "josh@guidedseniorsolutions.net";
   return {
+    optInPageUrl: defaultOptInPageUrl(data),
     consentText: `I agree to receive text messages from ${brand} about Medicare education, appointment reminders, customer care, and related insurance services. Message frequency varies. Message and data rates may apply. Reply STOP to opt out and HELP for help. Consent is not a condition of purchase.`,
     messageFlow: `Consumers opt in by visiting the ${brand} website and submitting a contact, webinar, or appointment form. The form asks for their mobile phone number and includes an unchecked checkbox where they agree to receive text messages from ${brand} about Medicare education, appointment reminders, customer care, and related insurance services. The form links to the Privacy Policy and Terms & Conditions. Consumers may opt out at any time by replying STOP or get help by replying HELP.`,
     optInConfirmation: `Welcome to ${brand}. You may receive Medicare education, appointment reminders, and customer care texts. Message frequency varies. Msg & data rates may apply. Reply HELP for help, STOP to cancel.`,
@@ -435,7 +485,7 @@ function seedGeneratedSmsValues() {
 }
 
 function syncBrandGeneratedFields(data = collectFormData()) {
-  const hasBrand = Boolean(cleanValue(data.dbaName));
+  const hasBrand = Boolean(smsBrandName(data));
   const templates = smsTemplateValues(data);
 
   for (const section of brandGeneratedSections) {
@@ -452,7 +502,7 @@ function syncBrandGeneratedFields(data = collectFormData()) {
 }
 
 function urlValidationMessage(field) {
-  const value = cleanValue(field.value);
+  const value = normalizeUrlValue(field.value);
   if (!value || field.disabled) return "";
   if (/\s/.test(value)) return "Remove spaces from the URL.";
   if (!/^https?:\/\//i.test(value)) return "Enter the full URL, including http:// or https://.";
@@ -482,6 +532,8 @@ function validationMessageElement(field) {
 
 function validateUrlField(field) {
   if (field.type !== "url") return true;
+  const normalized = normalizeUrlValue(field.value);
+  if (normalized !== cleanValue(field.value)) field.value = normalized;
   const message = urlValidationMessage(field);
   field.setCustomValidity(message);
   const messageElement = validationMessageElement(field);
@@ -1436,6 +1488,13 @@ function escapeHtml(value) {
     .replaceAll("'", "&#039;");
 }
 
+function cleanLabelText(value) {
+  return String(value || "")
+    .replace(/\s+/g, " ")
+    .replace(/\s*\*+\s*$/g, "")
+    .trim();
+}
+
 function setActiveNav(hash) {
   for (const link of navLinks) {
     const isActive = link.getAttribute("href") === hash;
@@ -1545,7 +1604,7 @@ function setupActiveNav() {
 function getLabelText(label, control) {
   if (label.classList.contains("choice")) {
     const strong = label.querySelector("strong");
-    return strong?.textContent?.trim() || control.name;
+    return cleanLabelText(strong?.textContent || control.name);
   }
 
   const textParts = [];
@@ -1554,7 +1613,11 @@ function getLabelText(label, control) {
     if (node.nodeType === Node.TEXT_NODE) {
       const text = node.textContent.replace(/\s+/g, " ").trim();
       if (text) textParts.push(text);
-    } else if (node.nodeType === Node.ELEMENT_NODE && !node.classList?.contains("field-help")) {
+    } else if (
+      node.nodeType === Node.ELEMENT_NODE
+      && !node.classList?.contains("field-help")
+      && !node.classList?.contains("required-marker")
+    ) {
       const tagName = node.tagName.toLowerCase();
       if (!["input", "select", "textarea", "button"].includes(tagName)) {
         const text = node.textContent.replace(/\s+/g, " ").trim();
@@ -1563,7 +1626,7 @@ function getLabelText(label, control) {
     }
   }
 
-  return textParts.join(" ") || control.name;
+  return cleanLabelText(textParts.join(" ") || control.name);
 }
 
 function createHelpControl(labelText, helper) {
@@ -1686,6 +1749,8 @@ function attachFieldHelpers(helpData) {
       if (node === control) break;
       if (node.nodeType === Node.TEXT_NODE) {
         label.removeChild(node);
+      } else if (node.nodeType === Node.ELEMENT_NODE && node.classList?.contains("required-marker")) {
+        label.removeChild(node);
       }
     }
 
@@ -1724,6 +1789,10 @@ document.addEventListener("keydown", (event) => {
 
 document.querySelector("#selectAgentRole")?.addEventListener("click", () => {
   setWorkflowRole("agent");
+  loadDraft();
+  syncConditionalFields();
+  markRequiredFields();
+  updateProgress();
   document.querySelector("#launch-record")?.scrollIntoView({ behavior: "smooth", block: "start" });
 });
 
@@ -1732,8 +1801,9 @@ document.querySelector("#selectAdminRole")?.addEventListener("click", showAdminL
 adminLogin?.addEventListener("submit", (event) => {
   event.preventDefault();
   if (adminPassword?.value === adminPasswordValue) {
+    clearIntakeForms();
     setWorkflowRole("admin");
-    generatePacket();
+    packetOutput.innerHTML = "<h3>Import an agent JSON file to begin.</h3><p>GSS admin mode starts with a blank workspace so older agent sessions do not appear here.</p>";
     document.querySelector("#review")?.scrollIntoView({ behavior: "smooth", block: "start" });
     return;
   }
@@ -1860,19 +1930,12 @@ for (const button of document.querySelectorAll("[data-review-button]")) {
 }
 document.querySelector("#clearDraft").addEventListener("click", () => {
   if (!confirm("Clear the saved draft and reset this intake form?")) return;
-  localStorage.removeItem(storageKey);
-  for (const currentForm of forms) {
-    currentForm.reset();
-  }
-  syncConditionalFields();
-  markRequiredFields();
+  clearIntakeForms();
   packetOutput.innerHTML = "<h3>Launch packet will appear here.</h3><p>Complete the forms and select Generate Packet.</p>";
-  updateProgress();
 });
 
 seedGeneratedSmsValues();
 syncConditionalFields();
-loadDraft();
 restoreWorkflowRole();
 updateProgress();
 setupActiveNav();

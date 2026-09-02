@@ -113,7 +113,7 @@
   },
   "dbaName": {
     "title": "DBA / public brand name",
-    "body": "Enter the public-facing brand name if it differs from the legal business name. The website, consent language, and sample texts should be consistent with this brand."
+    "body": "Enter the public-facing brand name if it differs from the legal business name. If this is left blank, the app will use the legal business name for consent language and sample texts."
   },
   "ein": {
     "title": "EIN / tax ID",
